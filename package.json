@@ -1,0 +1,12 @@
+{
+  "name": "mecha-chameleon",
+  "version": "1.0.0",
+  "description": "Mecha Chameleon — a 3D multiplayer hide & seek / prop-hunt game built with Three.js.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "dev": "python3 -m http.server 8080"
+  },
+  "keywords": ["game", "threejs", "hide-and-seek", "prop-hunt", "webgl", "3d"],
+  "license": "MIT"
+}

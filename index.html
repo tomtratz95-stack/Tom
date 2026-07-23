@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Mecha Chameleon — 3D Hide &amp; Seek</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <!-- Three.js is vendored locally (vendor/three.module.js) so the game is
+       fully self-contained and works offline — no CDN or build step required. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Render target -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Loading screen -->
+  <div id="loading" class="overlay">
+    <div class="loader-inner">
+      <div class="logo-mark">🦎</div>
+      <h1 class="game-title">MECHA<span>CHAMELEON</span></h1>
+      <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+      <p class="load-text" id="load-text">Systeme werden initialisiert…</p>
+    </div>
+  </div>
+
+  <!-- All menus / HUD get injected here by the UI modules -->
+  <div id="ui-root"></div>
+
+  <!-- Touch controls (mobile) -->
+  <div id="touch-controls" class="hidden">
+    <div id="joystick" class="joystick"><div class="stick"></div></div>
+    <div class="touch-buttons">
+      <button class="tbtn" data-touch="jump">⤒</button>
+      <button class="tbtn" data-touch="action">◉</button>
+      <button class="tbtn" data-touch="ability">✦</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
