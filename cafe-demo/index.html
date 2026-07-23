@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#2b1a12" />
+<title>Café Aurora – Frühstück, Kaffee & Kuchen | Musterstadt</title>
+<meta name="description" content="Café Aurora in Musterstadt: hausgeröster Kaffee, frisches Frühstück, hausgemachter Kuchen und herzliche Atmosphäre. Jetzt Tisch reservieren." />
+
+<!-- ============================================================= -->
+<!--  DEMO-WEBSITE · Template für lokale Cafés / Restaurants        -->
+<!--  Anpassen: Suche im Code nach  [ANPASSEN]  – dort stehen       -->
+<!--  Name, Adresse, Telefon, Öffnungszeiten, Speisekarte, Farben.  -->
+<!-- ============================================================= -->
+
+<!-- Schriften (mit System-Fallback, falls offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- Design-Tokens  [ANPASSEN: Farben] ---------- */
+  :root{
+    --bg:#fbf7f2;
+    --bg-warm:#f3e9dd;
+    --ink:#2b1a12;
+    --ink-soft:#5c4a3d;
+    --brand:#b5651d;      /* warmes Karamell/Kupfer */
+    --brand-dark:#8a4b13;
+    --accent:#3f6f52;     /* sattes Grün */
+    --line:rgba(43,26,18,.12);
+    --card:#ffffff;
+    --shadow:0 18px 40px -18px rgba(43,26,18,.28);
+    --serif:'Fraunces',Georgia,'Times New Roman',serif;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --radius:18px;
+    --wrap:1140px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);color:var(--ink);background:var(--bg);
+    line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:min(100% - 2.5rem,var(--wrap));margin-inline:auto}
+  .eyebrow{
+    font-family:var(--sans);font-weight:600;text-transform:uppercase;
+    letter-spacing:.22em;font-size:.72rem;color:var(--brand);margin-bottom:.9rem;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem;
+    padding:.85rem 1.5rem;border-radius:999px;cursor:pointer;border:1.5px solid transparent;
+    transition:transform .15s ease,box-shadow .2s ease,background .2s ease;white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 10px 22px -10px var(--brand)}
+  .btn-primary:hover{background:var(--brand-dark);transform:translateY(-2px)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+  .btn-ghost:hover{background:var(--bg-warm);transform:translateY(-2px)}
+
+  /* ---------- Header ---------- */
+  header{position:sticky;top:0;z-index:50;background:rgba(251,247,242,.82);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0}
+  .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--serif);
+    font-weight:700;font-size:1.3rem;letter-spacing:-.01em}
+  .brand .dot{width:34px;height:34px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 30% 30%,#e3a866,var(--brand));
+    display:grid;place-items:center;color:#fff;font-size:1rem;box-shadow:var(--shadow)}
+  .nav-links{display:flex;align-items:center;gap:2rem;font-weight:500;font-size:.96rem}
+  .nav-links a{color:var(--ink-soft);transition:color .15s}
+  .nav-links a:hover{color:var(--brand)}
+  .nav-cta{display:flex;align-items:center;gap:.8rem}
+  .menu-toggle{display:none;background:none;border:0;cursor:pointer;padding:.4rem}
+  .menu-toggle svg{width:28px;height:28px;stroke:var(--ink)}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;min-height:88vh;display:flex;align-items:center;
+    color:#fff;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;z-index:-2;
+    background:linear-gradient(120deg,#3a2416,#241209);
+    background-image:linear-gradient(180deg,rgba(30,16,8,.35),rgba(30,16,8,.78)),
+      url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=70');
+    background-size:cover;background-position:center}
+  .hero-inner{padding:5rem 0}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.6rem);max-width:15ch;margin-bottom:1.4rem;font-weight:600}
+  .hero p{font-size:clamp(1.05rem,2.2vw,1.3rem);max-width:46ch;color:rgba(255,255,255,.9);margin-bottom:2.2rem}
+  .hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+  .hero .btn-ghost{border-color:rgba(255,255,255,.4);color:#fff}
+  .hero .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .hero-badges{display:flex;gap:1.8rem;flex-wrap:wrap;margin-top:3rem;
+    font-size:.9rem;color:rgba(255,255,255,.82)}
+  .hero-badges span{display:flex;align-items:center;gap:.5rem}
+  .stars{color:#ffcf5c;letter-spacing:2px}
+
+  /* ---------- Sections ---------- */
+  section{padding:5.5rem 0}
+  .section-head{max-width:60ch;margin-bottom:3rem}
+  .section-head.center{margin-inline:auto;text-align:center}
+  .section-head h2{font-size:clamp(2rem,4vw,2.9rem);margin-bottom:1rem}
+  .section-head p{color:var(--ink-soft);font-size:1.08rem}
+
+  /* Highlights */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+  .feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:2rem 1.7rem;box-shadow:var(--shadow)}
+  .feature .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+    background:var(--bg-warm);color:var(--brand);margin-bottom:1.1rem;font-size:1.5rem}
+  .feature h3{font-size:1.25rem;margin-bottom:.5rem}
+  .feature p{color:var(--ink-soft);font-size:.98rem}
+
+  /* About */
+  .about{background:var(--bg-warm)}
+  .about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3.5rem;align-items:center}
+  .about-img{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+    aspect-ratio:4/3;background:linear-gradient(135deg,#c98a4b,#7a4718) center/cover}
+  .about-img img{width:100%;height:100%;object-fit:cover}
+  .about-text h2{font-size:clamp(2rem,4vw,2.7rem);margin-bottom:1.2rem}
+  .about-text p{color:var(--ink-soft);margin-bottom:1rem}
+  .about-stats{display:flex;gap:2.4rem;margin-top:1.8rem}
+  .about-stats .num{font-family:var(--serif);font-size:2rem;color:var(--brand);font-weight:700}
+  .about-stats small{color:var(--ink-soft)}
+
+  /* Menu */
+  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem 4rem}
+  .menu-col h3{font-size:1.5rem;margin-bottom:1.4rem;padding-bottom:.6rem;
+    border-bottom:2px solid var(--line);color:var(--brand-dark)}
+  .menu-item{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
+    padding:.7rem 0;border-bottom:1px dashed var(--line)}
+  .menu-item:last-child{border-bottom:0}
+  .menu-item .mi-name{font-weight:600}
+  .menu-item .mi-desc{font-size:.9rem;color:var(--ink-soft);font-weight:400}
+  .menu-item .mi-price{font-family:var(--serif);font-weight:600;color:var(--brand);white-space:nowrap}
+  .menu-note{text-align:center;margin-top:2.5rem;color:var(--ink-soft);font-size:.95rem}
+
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+  .gallery figure{border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:var(--shadow)}
+  .gallery img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+  .gallery figure:hover img{transform:scale(1.06)}
+  .gallery figure:first-child{grid-row:span 2;aspect-ratio:auto}
+
+  /* Hours + Contact */
+  .contact{background:var(--ink);color:#f3e9dd}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem}
+  .contact h2{color:#fff;font-size:clamp(2rem,4vw,2.7rem);margin-bottom:1.4rem}
+  .hours-list{list-style:none;margin:1.4rem 0}
+  .hours-list li{display:flex;justify-content:space-between;padding:.6rem 0;
+    border-bottom:1px solid rgba(255,255,255,.12)}
+  .hours-list li.today{color:#ffcf5c;font-weight:600}
+  .contact-info{margin-top:1.6rem;display:grid;gap:.9rem}
+  .contact-info a,.contact-info div{display:flex;align-items:center;gap:.8rem;color:#e9dccd}
+  .contact-info .ic{width:40px;height:40px;border-radius:10px;flex:none;display:grid;
+    place-items:center;background:rgba(255,255,255,.08);color:#ffcf5c}
+  .map-embed{border-radius:var(--radius);overflow:hidden;min-height:340px;
+    border:1px solid rgba(255,255,255,.15);box-shadow:var(--shadow)}
+  .map-embed iframe{width:100%;height:100%;min-height:340px;border:0;filter:grayscale(.15)}
+
+  /* Reservation CTA */
+  .reserve{background:var(--brand);color:#fff;text-align:center}
+  .reserve h2{font-size:clamp(2rem,4vw,2.9rem);color:#fff;margin-bottom:1rem;max-width:20ch;margin-inline:auto}
+  .reserve p{max-width:48ch;margin:0 auto 2rem;color:rgba(255,255,255,.92)}
+  .reserve .btn{background:#fff;color:var(--brand-dark)}
+  .reserve .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(0,0,0,.5)}
+
+  /* Footer */
+  footer{background:#20130c;color:#b7a597;padding:3rem 0 2rem;font-size:.92rem}
+  .foot-grid{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;
+    align-items:center;padding-bottom:1.8rem;border-bottom:1px solid rgba(255,255,255,.08)}
+  .foot-bottom{padding-top:1.4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.85rem}
+  .foot-bottom a{color:#b7a597;text-decoration:underline}
+
+  /* reveal animation */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:900px){
+    .nav-links{position:fixed;inset:64px 0 auto 0;flex-direction:column;gap:0;
+      background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 1.25rem 1.25rem;
+      transform:translateY(-140%);transition:transform .3s ease;box-shadow:var(--shadow)}
+    .nav-links.open{transform:none}
+    .nav-links a{padding:.9rem 0;width:100%;border-bottom:1px solid var(--line)}
+    .menu-toggle{display:block}
+    .features,.menu-grid,.about-grid,.contact-grid{grid-template-columns:1fr}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+    .gallery figure:first-child{grid-row:auto;aspect-ratio:1}
+    .about-stats{gap:1.6rem}
+    section{padding:4rem 0}
+    .hero{min-height:80vh}
+  }
+  @media(max-width:520px){
+    .nav-cta .btn-ghost{display:none}
+    .hero-cta{flex-direction:column;align-items:stretch}
+    .hero-cta .btn{justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <div class="wrap nav">
+    <!-- [ANPASSEN: Name + Logo-Buchstabe] -->
+    <a href="#top" class="brand"><span class="dot">☕</span> Café Aurora</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#angebot">Angebot</a>
+      <a href="#ueber">Über uns</a>
+      <a href="#karte">Speisekarte</a>
+      <a href="#galerie">Galerie</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="tel:+4900000000000" class="btn btn-ghost">Anrufen</a>
+      <a href="#reservieren" class="btn btn-primary">Tisch reservieren</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menü">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow" style="color:#ffcf5c">Frühstück · Kaffee · Kuchen · Musterstadt</p>
+    <h1>Wo der Tag mit gutem Kaffee beginnt.</h1>
+    <p>Hausgeröster Kaffee, frisches Frühstück und selbstgebackener Kuchen –
+       mitten in Musterstadt, jeden Tag mit Liebe zubereitet.</p>
+    <div class="hero-cta">
+      <a href="#reservieren" class="btn btn-primary">Tisch reservieren</a>
+      <a href="#karte" class="btn btn-ghost">Zur Speisekarte</a>
+    </div>
+    <div class="hero-badges">
+      <span><span class="stars">★★★★★</span> 4,9 · 320+ Google-Bewertungen</span>
+      <span>◷ Täglich ab 8 Uhr geöffnet</span>
+      <span>✦ Hausgemacht &amp; regional</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HIGHLIGHTS ===================== -->
+<section id="angebot">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <p class="eyebrow">Warum Café Aurora</p>
+      <h2>Kleine Auszeit, großer Genuss</h2>
+      <p>Von der ersten Tasse am Morgen bis zum Stück Kuchen am Nachmittag – bei uns fühlt sich jeder Moment gut an.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="ic">☕</div>
+        <h3>Hausgeröster Kaffee</h3>
+        <p>Sorgfältig ausgewählte Bohnen, frisch geröstet und von unseren Baristas mit Können zubereitet.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ic">🥐</div>
+        <h3>Frisches Frühstück</h3>
+        <p>Knusprige Croissants, herzhafte Bowls und süße Klassiker – jeden Morgen frisch gemacht.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ic">🍰</div>
+        <h3>Hausgemachter Kuchen</h3>
+        <p>Täglich wechselnde Kuchen und Torten aus eigener Backstube – der perfekte Begleiter zum Kaffee.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="about" id="ueber">
+  <div class="wrap about-grid">
+    <div class="about-img reveal">
+      <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=70" alt="Gemütliches Café-Interieur" loading="lazy">
+    </div>
+    <div class="about-text reveal">
+      <p class="eyebrow">Unsere Geschichte</p>
+      <h2>Ein Ort zum Ankommen</h2>
+      <p>Café Aurora ist mehr als ein Café – es ist ein Wohnzimmer für die Nachbarschaft.
+         Seit unserer Eröffnung verwöhnen wir Gäste mit ehrlichem Handwerk, guten Zutaten
+         und einer Atmosphäre, in der man gern länger bleibt.</p>
+      <p>Unser Team backt jeden Morgen frisch, röstet den Kaffee selbst und legt Wert auf
+         regionale Produkte. Komm vorbei und lass dich verwöhnen.</p>
+      <div class="about-stats">
+        <div><div class="num">2015</div><small>seit</small></div>
+        <div><div class="num">40+</div><small>Kaffeespezialitäten</small></div>
+        <div><div class="num">4,9★</div><small>Gästebewertung</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SPEISEKARTE ===================== -->
+<section id="karte">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <p class="eyebrow">Speisekarte</p>
+      <h2>Eine Auswahl unserer Lieblinge</h2>
+      <p>Alle Preise in Euro. Unsere Karte wechselt saisonal – frag gern nach den Tagesempfehlungen.</p>
+    </div>
+    <div class="menu-grid">
+      <!-- [ANPASSEN: Speisen & Preise] -->
+      <div class="menu-col reveal">
+        <h3>Frühstück</h3>
+        <div class="menu-item"><div><div class="mi-name">Aurora Frühstücksteller</div><div class="mi-desc">Ei, Käse, Aufschnitt, Obst &amp; frisches Brot</div></div><div class="mi-price">12,50 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Avocado-Brot</div><div class="mi-desc">Sauerteig, pochiertes Ei, Kresse</div></div><div class="mi-price">9,80 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Porridge Bowl</div><div class="mi-desc">Haferbrei mit Beeren &amp; Nüssen</div></div><div class="mi-price">7,40 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Buttercroissant</div><div class="mi-desc">Frisch aus dem Ofen</div></div><div class="mi-price">2,90 €</div></div>
+      </div>
+      <div class="menu-col reveal">
+        <h3>Kaffee &amp; Getränke</h3>
+        <div class="menu-item"><div><div class="mi-name">Espresso / Doppio</div></div><div class="mi-price">2,40 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Cappuccino</div><div class="mi-desc">auch mit Hafer- oder Mandelmilch</div></div><div class="mi-price">3,60 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Flat White</div></div><div class="mi-price">3,90 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Heiße Schokolade</div><div class="mi-desc">mit Sahnehaube</div></div><div class="mi-price">3,80 €</div></div>
+      </div>
+      <div class="menu-col reveal">
+        <h3>Kuchen &amp; Süßes</h3>
+        <div class="menu-item"><div><div class="mi-name">Käsekuchen</div><div class="mi-desc">nach Omas Rezept</div></div><div class="mi-price">4,20 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Schoko-Brownie</div><div class="mi-desc">warm, mit Vanillesauce</div></div><div class="mi-price">4,50 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Saisonale Obsttorte</div></div><div class="mi-price">4,40 €</div></div>
+      </div>
+      <div class="menu-col reveal">
+        <h3>Herzhaft</h3>
+        <div class="menu-item"><div><div class="mi-name">Quiche des Tages</div><div class="mi-desc">mit kleinem Salat</div></div><div class="mi-price">8,90 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Panini Caprese</div><div class="mi-desc">Tomate, Mozzarella, Basilikum</div></div><div class="mi-price">7,60 €</div></div>
+        <div class="menu-item"><div><div class="mi-name">Suppe des Tages</div><div class="mi-desc">mit Brot</div></div><div class="mi-price">6,50 €</div></div>
+      </div>
+    </div>
+    <p class="menu-note">Alle Speisen auch zum Mitnehmen · Vegetarische &amp; vegane Optionen verfügbar</p>
+  </div>
+</section>
+
+<!-- ===================== GALERIE ===================== -->
+<section id="galerie" class="about">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <p class="eyebrow">Galerie</p>
+      <h2>Ein Blick zu uns herein</h2>
+    </div>
+    <div class="gallery">
+      <figure class="reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=800&q=70" alt="Latte Art"></figure>
+      <figure class="reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=70" alt="Frisches Gebäck"></figure>
+      <figure class="reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=600&q=70" alt="Café-Atmosphäre"></figure>
+      <figure class="reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=600&q=70" alt="Kaffeetasse"></figure>
+      <figure class="reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=600&q=70" alt="Kuchenstück"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== KONTAKT / ÖFFNUNGSZEITEN ===================== -->
+<section class="contact" id="kontakt">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <p class="eyebrow" style="color:#ffcf5c">Besuch uns</p>
+      <h2>Öffnungszeiten &amp; Anfahrt</h2>
+      <ul class="hours-list" id="hoursList">
+        <!-- [ANPASSEN: Öffnungszeiten] -->
+        <li data-day="1"><span>Montag</span><span>08:00 – 18:00</span></li>
+        <li data-day="2"><span>Dienstag</span><span>08:00 – 18:00</span></li>
+        <li data-day="3"><span>Mittwoch</span><span>08:00 – 18:00</span></li>
+        <li data-day="4"><span>Donnerstag</span><span>08:00 – 18:00</span></li>
+        <li data-day="5"><span>Freitag</span><span>08:00 – 19:00</span></li>
+        <li data-day="6"><span>Samstag</span><span>09:00 – 19:00</span></li>
+        <li data-day="0"><span>Sonntag</span><span>09:00 – 17:00</span></li>
+      </ul>
+      <div class="contact-info">
+        <!-- [ANPASSEN: Adresse, Telefon, E-Mail] -->
+        <div><span class="ic">📍</span> Musterstraße 12, 12345 Musterstadt</div>
+        <a href="tel:+4900000000000"><span class="ic">📞</span> 0000 / 000 000 00</a>
+        <a href="mailto:hallo@cafe-aurora.de"><span class="ic">✉️</span> hallo@cafe-aurora.de</a>
+      </div>
+    </div>
+    <div class="map-embed reveal">
+      <!-- [ANPASSEN: Google-Maps-Einbettung – auf Google Maps → Teilen → Karte einbetten] -->
+      <iframe
+        title="Standort auf Google Maps"
+        src="https://www.google.com/maps?q=Musterstadt&output=embed"
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESERVIERUNG ===================== -->
+<section class="reserve" id="reservieren">
+  <div class="wrap reveal">
+    <p class="eyebrow" style="color:rgba(255,255,255,.85)">Reservierung</p>
+    <h2>Sichere dir deinen Lieblingsplatz</h2>
+    <p>Ruf uns einfach an oder schreib uns – wir freuen uns auf deinen Besuch bei Café Aurora.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="tel:+4900000000000" class="btn">📞 Jetzt anrufen</a>
+      <a href="mailto:hallo@cafe-aurora.de?subject=Reservierung" class="btn btn-ghost" style="border-color:rgba(255,255,255,.5);color:#fff">✉️ E-Mail schreiben</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="brand" style="color:#f3e9dd"><span class="dot">☕</span> Café Aurora</div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <a href="#angebot">Angebot</a><a href="#karte">Speisekarte</a>
+        <a href="#kontakt">Kontakt</a><a href="#reservieren">Reservieren</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Café Aurora · Musterstraße 12, 12345 Musterstadt</span>
+      <span><a href="#">Impressum</a> · <a href="#">Datenschutz</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* Mobile-Menü */
+  const tog=document.getElementById('menuToggle'),nav=document.getElementById('navLinks');
+  tog.addEventListener('click',()=>nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+
+  /* Aktueller Tag in Öffnungszeiten hervorheben */
+  const today=new Date().getDay();
+  document.querySelectorAll('#hoursList li').forEach(li=>{
+    if(+li.dataset.day===today) li.classList.add('today');
+  });
+
+  /* Jahr im Footer */
+  document.getElementById('year').textContent=new Date().getFullYear();
+
+  /* Reveal beim Scrollen */
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
