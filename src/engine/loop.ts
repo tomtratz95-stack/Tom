@@ -23,6 +23,9 @@ export interface LoopCallbacks {
 }
 
 export class GameLoop {
+  /** Real-time scaling for slow-motion practice (1 = normal). Physics still
+   *  ticks at FIXED_DT — we just feed fewer real seconds into the accumulator. */
+  timeScale = 1;
   private accumulator = 0;
   private lastTime = 0;
   private rafId = 0;
@@ -59,7 +62,7 @@ export class GameLoop {
     this.lastTime = now;
     if (frameTime > MAX_FRAME_TIME) frameTime = MAX_FRAME_TIME;
 
-    this.accumulator += frameTime;
+    this.accumulator += frameTime * this.timeScale;
     while (this.accumulator >= FIXED_DT) {
       this.cb.update(FIXED_DT);
       this.accumulator -= FIXED_DT;

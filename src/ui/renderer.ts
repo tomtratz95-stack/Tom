@@ -66,6 +66,17 @@ export class Renderer {
     ctx.stroke();
   }
 
+  /** Full-screen white flash (death feedback); `a` in [0,1]. */
+  drawFlash(a: number): void {
+    if (a <= 0) return;
+    const { ctx, camera } = this;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, camera.width, camera.height);
+    ctx.restore();
+  }
+
   drawGround(): void {
     const { ctx, camera } = this;
     const y = camera.worldToScreenY(0);

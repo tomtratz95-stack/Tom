@@ -19,6 +19,9 @@ export class Camera {
   /** Screen Y (px) of world Y=0 (the ground). */
   groundScreenY = 0;
   cell = 32;
+  /** Transient screen-space shake offset (px), set by the game feel layer. */
+  shakeX = 0;
+  shakeY = 0;
 
   private vp: Viewport = { width: 1, height: 1, dpr: 1 };
 
@@ -34,11 +37,11 @@ export class Camera {
   }
 
   worldToScreenX(wx: number): number {
-    return (wx - this.camX) * this.cell;
+    return (wx - this.camX) * this.cell + this.shakeX;
   }
 
   worldToScreenY(wy: number): number {
-    return this.groundScreenY - wy * this.cell;
+    return this.groundScreenY - wy * this.cell + this.shakeY;
   }
 
   get width(): number {

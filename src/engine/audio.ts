@@ -119,6 +119,27 @@ export class AudioEngine {
   get trackData(): TrackData | null {
     return this.track;
   }
+
+  /** High-resolution audio clock time (seconds), or 0 if no context. */
+  get now(): number {
+    return this.ctx?.currentTime ?? 0;
+  }
+
+  /** Schedule a short metronome click at audio time `at` (for calibration). */
+  scheduleClick(at: number): void {
+    if (!this.ctx || !this.gain) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.frequency.value = 1500;
+    osc.type = 'square';
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.5, at + 0.001);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+    osc.connect(g);
+    g.connect(this.gain);
+    osc.start(at);
+    osc.stop(at + 0.06);
+  }
 }
 
 // --- procedural chiptune -------------------------------------------------

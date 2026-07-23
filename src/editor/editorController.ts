@@ -15,6 +15,7 @@ import { Editor, objectBounds, type PlaceSpec } from './editor';
 import { detectBPM, timeToX, beatX, xToTime } from './beatmap';
 import { snapX, snapY } from './grid';
 import { saveCustomLevel } from '../game/storage';
+import { shareURL } from '../game/share';
 
 const TIMELINE_H = 104;
 
@@ -455,6 +456,7 @@ export class EditorController {
     btn(file, '▶ Test', () => this.doTest());
     btn(file, '💾 Save', () => this.doSave());
     btn(file, '⤓ Export', () => this.doExport());
+    btn(file, '🔗 Share', () => this.doShare());
     btn(file, '✕ Exit', () => this.hooks.onExit());
   }
 
@@ -539,6 +541,16 @@ export class EditorController {
       URL.revokeObjectURL(url);
     } catch (e) {
       alert('Cannot export — ' + (e as Error).message);
+    }
+  }
+
+  private doShare(): void {
+    try {
+      const url = shareURL(this.editor.level);
+      navigator.clipboard?.writeText(url).catch(() => undefined);
+      window.prompt('Share this level — copy the URL:', url);
+    } catch (e) {
+      alert('Cannot share — ' + (e as Error).message);
     }
   }
 
