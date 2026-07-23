@@ -28,7 +28,7 @@ export class HUD {
 
       <div class="paint-hud" id="hud-paint">
         <div class="paint-swatch" id="hud-swatch"></div>
-        <div class="paint-hint"><span class="kbd">Q</span> scannen · <span class="kbd">LMB</span> färben</div>
+        <div class="paint-hint"><span class="kbd">Q</span> scannen · <span class="kbd">F</span> färben · Maus ziehen = umsehen</div>
       </div>
 
       <div class="ability-bar hidden" id="hud-abilities"></div>

@@ -107,7 +107,7 @@ class App {
     });
     this.game.start(settings);
 
-    if (!this._isMobile) this.canvas.requestPointerLock?.();
+    if (!this._isMobile) { try { this.canvas.requestPointerLock?.(); } catch {} }
   }
 
   pause() {
@@ -125,7 +125,7 @@ class App {
     this.menu.hidePause();
     this.engine.paused = false;
     this.input.setEnabled(true);
-    if (!this._isMobile) this.canvas.requestPointerLock?.();
+    if (!this._isMobile) { try { this.canvas.requestPointerLock?.(); } catch {} }
   }
 
   quitToMenu() {

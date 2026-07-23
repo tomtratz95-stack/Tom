@@ -33,25 +33,30 @@ export class Input {
 
     this.canvas.addEventListener('click', () => {
       if (this.enabled && !this.pointerLocked && !this._isTouch()) {
-        this.canvas.requestPointerLock?.();
+        try { this.canvas.requestPointerLock?.(); } catch {}
       }
     });
     document.addEventListener('pointerlockchange', () => {
       this.pointerLocked = document.pointerLockElement === this.canvas;
     });
     document.addEventListener('mousemove', (e) => {
-      if (this.pointerLocked && this.enabled) {
+      if (!this.enabled) return;
+      // With pointer lock: free-look. Without it (e.g. inside a sandboxed
+      // iframe where lock is denied): look while dragging a mouse button.
+      if (this.pointerLocked || this._dragging) {
         this.mouseDX += e.movementX;
         this.mouseDY += e.movementY;
       }
     });
-    // mouse buttons -> paint (left), ability (right)
+    // mouse buttons -> paint (left), ability (right); left/right also drag-look
     window.addEventListener('mousedown', (e) => {
-      if (!this.enabled || !this.pointerLocked) return;
+      if (!this.enabled) return;
+      this._dragging = true;
       if (e.button === 0) this.actions.paint = true;
       if (e.button === 2) this.actions.action = true;
     });
     window.addEventListener('mouseup', (e) => {
+      this._dragging = false;
       if (e.button === 0) this.actions.paint = false;
     });
     window.addEventListener('contextmenu', (e) => { if (this.enabled) e.preventDefault(); });
