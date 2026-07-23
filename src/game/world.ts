@@ -5,6 +5,7 @@
  * at the last placed checkpoint instead of the start.
  */
 
+import { encodeFrame, ReplayGhost, type Replay } from './replay';
 import type { InputManager } from '../engine/input';
 import { buildColliders, type LevelColliders } from './collision';
 import type { LevelData } from './level';
@@ -21,15 +22,24 @@ export interface WorldEvents {
   onRespawn?: (fromTime: number) => void;
 }
 
+export interface WorldOptions {
+  /** Best prior run to display as a ghost. */
+  ghostReplay?: Replay;
+}
+
 export class World {
   readonly level: LevelData;
   readonly colliders: LevelColliders;
   state: SimState;
   attempts = 1;
   practice = false;
+  ghost: ReplayGhost | null = null;
   private checkpoints: SimState[] = [];
   private input: InputManager;
   private events: WorldEvents;
+  private recorder: number[] = [];
+  private suggestedXs: number[] = [];
+  private suggestPtr = 0;
 
   // Interpolation snapshot (position before the most recent tick).
   private prevX = 0;
@@ -37,13 +47,31 @@ export class World {
   private prevRot = 0;
   private snap = false;
 
-  constructor(level: LevelData, input: InputManager, events: WorldEvents = {}) {
+  constructor(level: LevelData, input: InputManager, events: WorldEvents = {}, options: WorldOptions = {}) {
     this.level = level;
     this.colliders = buildColliders(level);
     this.input = input;
     this.events = events;
     this.state = createSimState(level);
+    if (options.ghostReplay) this.ghost = new ReplayGhost(level, options.ghostReplay);
     this.syncPrev();
+  }
+
+  /** Adaptive practice: auto-drop checkpoints just before these X positions. */
+  setSuggestedCheckpoints(xs: number[]): void {
+    this.suggestedXs = [...xs].sort((a, b) => a - b);
+    this.suggestPtr = 0;
+  }
+
+  /** The completed run's inputs, for saving as a ghost replay. */
+  getReplay(): Replay {
+    return {
+      version: 1,
+      ticks: this.recorder.length,
+      won: this.state.player.won,
+      finalX: this.state.player.x,
+      codes: [...this.recorder],
+    };
   }
 
   private syncPrev(): void {
@@ -56,6 +84,9 @@ export class World {
   restart(): void {
     this.checkpoints = [];
     this.state = createSimState(this.level);
+    this.recorder = [];
+    this.suggestPtr = 0;
+    this.ghost?.reset();
     this.syncPrev();
     this.snap = true;
     this.events.onRespawn?.(0);
@@ -64,6 +95,11 @@ export class World {
   private respawn(): void {
     const cp = this.practice && this.checkpoints.length > 0 ? this.checkpoints[this.checkpoints.length - 1] : null;
     this.state = cp ? cloneSimState(cp) : createSimState(this.level);
+    this.recorder = [];
+    if (!cp) {
+      this.suggestPtr = 0;
+      this.ghost?.reset();
+    }
     this.syncPrev();
     this.snap = true;
     this.events.onRespawn?.(this.state.time);
@@ -96,7 +132,20 @@ export class World {
     this.prevRot = p.rotation;
 
     const frame = this.input.sample();
+    this.recorder.push(encodeFrame(frame));
     const ev: StepEvents = stepSim(this.state, this.colliders, frame, dt);
+
+    // Ghost of the best run advances on the same clock.
+    this.ghost?.step(dt);
+
+    // Adaptive practice: auto-checkpoint just before hotspots.
+    if (this.practice && this.state.player.alive) {
+      while (this.suggestPtr < this.suggestedXs.length && this.state.player.x >= this.suggestedXs[this.suggestPtr]) {
+        this.placeCheckpoint();
+        this.suggestPtr++;
+      }
+    }
+
     this.handleEvents(ev);
   }
 

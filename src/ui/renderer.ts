@@ -221,24 +221,13 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawPlayer(px: number, py: number, rotation: number, p: PlayerState, options: RenderOptions): void {
-    const { ctx, camera, palette } = this;
-    const sx = camera.worldToScreenX(px);
-    const sy = camera.worldToScreenY(py);
-    const size = camera.cell * 0.92; // sprite is slightly under a cell
+  /** Draw the mode-specific sprite at the origin (caller sets transform/style). */
+  private playerShape(mode: PlayerState['mode'], size: number): void {
+    const { ctx, palette } = this;
     const h = size / 2;
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(-rotation); // world Y-up -> screen Y-down
-    ctx.fillStyle = palette.player;
-    ctx.strokeStyle = palette.playerEdge;
-    ctx.lineWidth = 2.5;
-
-    switch (p.mode) {
+    switch (mode) {
       case 'ship':
-      case 'wave': {
-        // Arrow/triangle nose pointing right.
+      case 'wave':
         ctx.beginPath();
         ctx.moveTo(h, 0);
         ctx.lineTo(-h, -h * 0.8);
@@ -248,20 +237,13 @@ export class Renderer {
         ctx.fill();
         ctx.stroke();
         break;
-      }
-      case 'ball': {
+      case 'ball':
         ctx.beginPath();
         ctx.arc(0, 0, h, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.strokeStyle = palette.bgBottom;
-        ctx.beginPath();
-        ctx.moveTo(-h, 0);
-        ctx.lineTo(h, 0);
-        ctx.stroke();
         break;
-      }
-      case 'ufo': {
+      case 'ufo':
         ctx.beginPath();
         ctx.ellipse(0, h * 0.15, h, h * 0.55, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -271,16 +253,62 @@ export class Renderer {
         ctx.fill();
         ctx.stroke();
         break;
-      }
-      default: {
+      default:
         this.roundRect(-h, -h, size, size, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = palette.bgBottom;
         this.roundRect(-size * 0.18, -size * 0.18, size * 0.36, size * 0.36, 3);
         ctx.fill();
-      }
     }
+  }
+
+  /** Translucent echo of the best run. */
+  drawGhost(px: number, py: number, rotation: number, mode: PlayerState['mode']): void {
+    const { ctx, camera } = this;
+    ctx.save();
+    ctx.globalAlpha = 0.32;
+    ctx.translate(camera.worldToScreenX(px), camera.worldToScreenY(py));
+    ctx.rotate(-rotation);
+    ctx.fillStyle = '#cfd6ff';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    this.playerShape(mode, camera.cell * 0.92);
+    ctx.restore();
+  }
+
+  /** Death heatmap overlay: taller/brighter bars where the player dies more. */
+  drawHeatmap(heat: Record<number, number>): void {
+    const { ctx, camera } = this;
+    const { min, max } = camera.visibleRange();
+    let peak = 1;
+    for (const k in heat) peak = Math.max(peak, heat[k]);
+    ctx.save();
+    for (const k in heat) {
+      const x = Number(k);
+      if (x < min - 1 || x > max + 1) continue;
+      const t = heat[x] / peak;
+      const sx = camera.worldToScreenX(x);
+      const w = camera.cell;
+      ctx.fillStyle = `rgba(255,${Math.round(90 - t * 70)},${Math.round(80 - t * 60)},${0.15 + t * 0.5})`;
+      ctx.fillRect(sx, 0, w, camera.height);
+    }
+    ctx.restore();
+  }
+
+  drawPlayer(px: number, py: number, rotation: number, p: PlayerState, options: RenderOptions): void {
+    const { ctx, camera, palette } = this;
+    const sx = camera.worldToScreenX(px);
+    const sy = camera.worldToScreenY(py);
+    const size = camera.cell * 0.92; // sprite is slightly under a cell
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-rotation); // world Y-up -> screen Y-down
+    ctx.fillStyle = palette.player;
+    ctx.strokeStyle = palette.playerEdge;
+    ctx.lineWidth = 2.5;
+    this.playerShape(p.mode, size);
     ctx.restore();
 
     if (options.showHitboxes) {

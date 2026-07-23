@@ -11,7 +11,15 @@ import { AudioEngine } from './engine/audio';
 import { World } from './game/world';
 import { parseLevel, type LevelData } from './game/level';
 import { BUILTIN_LEVELS } from './data/levels';
-import { listCustomLevels } from './game/storage';
+import {
+  listCustomLevels,
+  getReplay,
+  saveReplayIfBetter,
+  recordDeath,
+  getHeatmap,
+  updateProgress,
+} from './game/storage';
+import { suggestCheckpoints, type Heatmap } from './game/adaptive';
 import { Renderer, type RenderOptions } from './ui/renderer';
 import { drawHud } from './ui/hud';
 import { Overlay } from './ui/overlay';
@@ -33,12 +41,14 @@ let screen: Screen = 'menu';
 let world: World | null = null;
 let practice = false;
 let testingFromEditor = false;
+let showHeatmap = false;
+let currentHeat: Heatmap = {};
 
 const editorController = new EditorController(renderer, {
   onTest: (level) => {
     testingFromEditor = true;
     editorController.close();
-    void startLevel(level);
+    void startLevel(level, 'editor-preview');
   },
   onExit: () => {
     editorController.close();
@@ -46,18 +56,37 @@ const editorController = new EditorController(renderer, {
   },
 });
 
-async function startLevel(level: LevelData): Promise<void> {
-  world = new World(level, input, {
-    onWin: () => {
-      audio.stop();
-      screen = 'won';
-      showWin();
+async function startLevel(level: LevelData, id = 'preview'): Promise<void> {
+  currentHeat = getHeatmap(id);
+  const ghostReplay = getReplay(id);
+
+  world = new World(
+    level,
+    input,
+    {
+      onWin: (state) => {
+        audio.stop();
+        if (world) {
+          saveReplayIfBetter(id, world.getReplay());
+          updateProgress(id, { completed: true, bestPercent: 100, attempts: world.attempts });
+        }
+        void state;
+        screen = 'won';
+        showWin();
+      },
+      onDeath: (state) => {
+        recordDeath(id, state.player.x);
+        currentHeat = getHeatmap(id);
+        if (world) updateProgress(id, { attempts: world.attempts, bestPercent: world.progress * 100 });
+      },
+      onRespawn: (fromTime) => {
+        if (audio.isPlaying || fromTime === 0) audio.play(fromTime);
+      },
     },
-    onRespawn: (fromTime) => {
-      if (audio.isPlaying || fromTime === 0) audio.play(fromTime);
-    },
-  });
+    { ghostReplay },
+  );
   world.setPractice(practice);
+  if (practice) world.setSuggestedCheckpoints(suggestCheckpoints(currentHeat));
   screen = 'playing';
   overlay.hide();
 
@@ -87,12 +116,12 @@ function showMenu(): void {
     buttons: [
       ...BUILTIN_LEVELS.map((l) => ({
         label: `▶  ${l.data.name}`,
-        onClick: () => void startLevel(l.data),
+        onClick: () => void startLevel(l.data, l.id),
       })),
       ...custom.map((l) => ({
         label: `▶  ${l.name}  (custom)`,
         secondary: true,
-        onClick: () => void startLevel(l.data),
+        onClick: () => void startLevel(l.data, l.id),
       })),
       {
         label: `Practice Mode: ${practice ? 'ON' : 'OFF'}`,
@@ -147,7 +176,12 @@ const loop = new GameLoop({
       renderer.drawGrid();
       renderer.drawGround();
       renderer.drawObjects(world.level, renderOptions, world.state.time);
+      if (showHeatmap) renderer.drawHeatmap(currentHeat);
       if (world.practice) renderer.drawCheckpoints(world.checkpointXs());
+      if (world.ghost && !world.ghost.done) {
+        const g = world.ghost.interpolated(alpha);
+        renderer.drawGhost(g.x, g.y, g.rotation, world.ghost.player.mode);
+      }
       renderer.drawPlayer(pos.x, pos.y, pos.rotation, world.state.player, renderOptions);
       drawHud(ctx, renderer.camera.width, renderOptions.palette, {
         name: `${world.level.name}${world.practice ? '  ·  Practice' : ''}`,
@@ -202,6 +236,9 @@ window.addEventListener('keydown', (e) => {
       break;
     case 'KeyM':
       audio.setMuted(!audio.muted);
+      break;
+    case 'KeyJ':
+      showHeatmap = !showHeatmap;
       break;
     case 'Escape':
       if (screen === 'playing') {

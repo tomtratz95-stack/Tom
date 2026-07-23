@@ -4,12 +4,12 @@ A rhythm-based auto-runner in the spirit of *Geometry Dash* — built to be
 **fairer, more moddable and more accessible** than the original. TypeScript +
 Vite, HTML5 Canvas 2D, Web Audio API. No heavy engine.
 
-> **Status:** built milestone by milestone. **M1–M3 complete** — deterministic
+> **Status:** built milestone by milestone. **M1–M4 complete** — deterministic
 > game loop, all five modes (cube/ship/ball/UFO/wave), portals/pads/orbs,
 > moving platforms, Web-Audio music sync with a procedural chiptune, a Practice
-> mode with checkpoints, and an in-browser **level editor** with a waveform
-> timeline and BPM auto-beatmapping. M4–M5 (replays/heatmap, accessibility &
-> sharing) follow.
+> mode with checkpoints, an in-browser **level editor** with a waveform timeline
+> and BPM auto-beatmapping, plus **ghost replays**, a **death heatmap** and
+> **adaptive practice**. M5 (accessibility & sharing polish) follows.
 
 ## Quick start
 
@@ -26,6 +26,7 @@ npm run build      # type-check + production build into dist/
 | --- | --- |
 | Jump / hold / flap | **Space**, **↑**, **W**, click, tap, or gamepad **A** |
 | Toggle hitbox overlay | **H** |
+| Toggle death heatmap | **J** |
 | Mute music | **M** |
 | Place checkpoint (Practice) | **Z** |
 | Remove last checkpoint (Practice) | **X** |
@@ -46,7 +47,18 @@ The single input does different things per mode, switched by **portals**:
   them. **Moving platforms** carry you along a path.
 
 **Practice mode** (toggle in the menu) lets you drop checkpoints so you can
-rehearse hard sections; death respawns at the last checkpoint.
+rehearse hard sections; death respawns at the last checkpoint. With
+**adaptive practice**, checkpoints are also dropped automatically just before
+the spots where you've historically died the most.
+
+### Ghosts, heatmap & progress
+
+- **Ghost replays** — your best run per level is recorded (one byte per physics
+  tick; deterministic, so it replays exactly) and runs alongside you as a
+  translucent ghost.
+- **Death heatmap** — every death location is aggregated per level; press **J**
+  to overlay the danger zones (brighter = deadlier).
+- **Progress** (best %, completion, attempts) is saved to `localStorage`.
 
 ## Why it feels fair
 
