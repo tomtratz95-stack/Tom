@@ -4,10 +4,11 @@ A rhythm-based auto-runner in the spirit of *Geometry Dash* — built to be
 **fairer, more moddable and more accessible** than the original. TypeScript +
 Vite, HTML5 Canvas 2D, Web Audio API. No heavy engine.
 
-> **Status:** built milestone by milestone. **M1 complete** — deterministic
-> game loop, cube mode, fair collision, data-driven levels and a hand-built
-> test level. M2–M5 (audio sync, more modes, editor, replays, accessibility)
-> follow.
+> **Status:** built milestone by milestone. **M1 + M2 complete** —
+> deterministic game loop, all five modes (cube/ship/ball/UFO/wave),
+> portals/pads/orbs, moving-platform data, Web-Audio music sync with a
+> procedural chiptune, and a Practice mode with checkpoints. M3–M5 (editor,
+> replays, accessibility) follow.
 
 ## Quick start
 
@@ -22,12 +23,29 @@ npm run build      # type-check + production build into dist/
 
 | Action | Input |
 | --- | --- |
-| Jump / hold | **Space**, **↑**, **W**, click, tap, or gamepad **A** |
+| Jump / hold / flap | **Space**, **↑**, **W**, click, tap, or gamepad **A** |
 | Toggle hitbox overlay | **H** |
+| Mute music | **M** |
+| Place checkpoint (Practice) | **Z** |
+| Remove last checkpoint (Practice) | **X** |
 | Back to menu | **Esc** |
 
 The goal: auto-run to the end of the level without touching a **spike** or the
 side of a **block**. Landing on top of a block is safe.
+
+### Modes & objects
+
+The single input does different things per mode, switched by **portals**:
+
+- **Cube** — tap to jump. **Ship** — hold to thrust. **Ball** — tap to flip
+  gravity. **UFO** — tap to flap. **Wave** — hold to climb at 45°, release to
+  dive.
+- **Portals** change mode, flip gravity, or change speed. **Pads** launch you
+  automatically on contact; **orbs** launch you when you tap while touching
+  them. **Moving platforms** carry you along a path.
+
+**Practice mode** (toggle in the menu) lets you drop checkpoints so you can
+rehearse hard sections; death respawns at the last checkpoint.
 
 ## Why it feels fair
 

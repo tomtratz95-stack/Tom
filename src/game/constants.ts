@@ -35,5 +35,28 @@ export const CUBE_SPIN = Math.PI * 2 * 1.15;
 /** Ground plane Y (world units). */
 export const GROUND_Y = 0;
 
-/** Ceiling for flipped-gravity/ship sections (world units). */
-export const CEILING_Y = 12;
+/** Ceiling for flying/flipped sections (world units). */
+export const CEILING_Y = 11;
+
+// --- Ship: hold to thrust, gentle gravity, capped speed -------------------
+export const SHIP_GRAVITY = 34;
+export const SHIP_THRUST = 62; // net upward accel while held ≈ THRUST - GRAVITY
+export const SHIP_MAX_VY = 15;
+export const SHIP_ROT_MAX = 0.5; // radians of nose tilt at max vy
+
+// --- UFO: tap to flap (Flappy-Bird-like) ---------------------------------
+export const UFO_GRAVITY = 62;
+export const UFO_FLAP = 13;
+export const UFO_MAX_FALL = 24;
+
+// --- Ball: tap to flip gravity, rolls on surfaces ------------------------
+export const BALL_GRAVITY = 60;
+export const BALL_MAX_FALL = 24;
+export const BALL_ROLL = Math.PI * 2; // visual roll speed factor
+
+// --- Wave: hold = up 45°, release = down 45°, no gravity -----------------
+export const WAVE_SLOPE = 1; // dy/dx ratio (45°)
+
+// --- Pads (auto) & Orbs (on tap): vertical impulse magnitudes (cells/s) --
+export const PAD_IMPULSE = { yellow: 22, pink: 16, red: 31, blue: 12 } as const;
+export const ORB_IMPULSE = { yellow: 21, pink: 15, red: 30, blue: 11, green: 18 } as const;

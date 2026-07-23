@@ -14,11 +14,22 @@ export const enum ColliderKind {
   Trigger, // portals / pads / orbs: fire an effect
 }
 
+export interface PlatformMeta {
+  path: [number, number][];
+  period: number;
+  w: number;
+  h: number;
+}
+
 export interface Collider {
   kind: ColliderKind;
   box: AABB;
   /** The source object (for triggers we need its data). */
   obj: LevelObject;
+  /** Stable id for trigger colliders (so each fires once per pass). -1 otherwise. */
+  triggerId: number;
+  /** Present on moving platforms; drives time-based repositioning. */
+  platform?: PlatformMeta;
 }
 
 export interface LevelColliders {
@@ -71,17 +82,50 @@ export function buildColliders(level: LevelData): LevelColliders {
   const triggers: Collider[] = [];
   const all: Collider[] = [];
 
+  let triggerId = 0;
   for (const obj of level.objects) {
     const { box, kind } = boxFor(obj);
-    const c: Collider = { kind, box, obj };
+    const c: Collider = { kind, box, obj, triggerId: -1 };
+    if (obj.type === 'platform') {
+      c.platform = { path: obj.path, period: obj.period, w: obj.w ?? 1, h: obj.h ?? 1 };
+    }
     all.push(c);
     if (kind === ColliderKind.Solid) solids.push(c);
     else if (kind === ColliderKind.Hazard) hazards.push(c);
-    else triggers.push(c);
+    else {
+      c.triggerId = triggerId++;
+      triggers.push(c);
+    }
   }
 
   all.sort((a, b) => a.box.x - a.box.hw - (b.box.x - b.box.hw));
   return { solids, hazards, triggers, all };
+}
+
+/**
+ * Base (x, y) of a platform at time `t`. The path is traversed forward over
+ * `period` seconds, then reversed (ping-pong), so a two-point path oscillates.
+ */
+export function platformPos(meta: PlatformMeta, t: number): { x: number; y: number } {
+  const { path, period } = meta;
+  if (path.length === 1 || period <= 0) return { x: path[0][0], y: path[0][1] };
+  const phase = (((t % (2 * period)) + 2 * period) % (2 * period)) / period; // 0..2
+  const u = phase <= 1 ? phase : 2 - phase; // triangle 0..1..0
+  const seg = u * (path.length - 1);
+  const i = Math.min(path.length - 2, Math.floor(seg));
+  const f = seg - i;
+  return {
+    x: path[i][0] + (path[i + 1][0] - path[i][0]) * f,
+    y: path[i][1] + (path[i + 1][1] - path[i][1]) * f,
+  };
+}
+
+/** Reposition a platform collider's box to reflect time `t`. */
+export function positionPlatform(c: Collider, t: number): void {
+  if (!c.platform) return;
+  const p = platformPos(c.platform, t);
+  c.box.x = p.x;
+  c.box.y = p.y + c.platform.h / 2;
 }
 
 /** True when a player box hits the deadly part of a static collider. */

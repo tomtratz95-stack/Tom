@@ -63,11 +63,13 @@ describe('cube physics', () => {
 
   it('clamps to terminal fall speed', () => {
     const { colliders, state } = sim();
-    state.player.y = 60;
+    // Mid-air with an absurd downward velocity: it must clamp, not run away.
+    state.player.y = 6;
+    state.player.vy = -1000;
     state.player.onGround = false;
     state.player.speedMult = 0;
-    for (let i = 0; i < 160; i++) stepSim(state, colliders, NO_INPUT, FIXED_DT);
-    expect(state.player.vy).toBeCloseTo(-MAX_FALL_SPEED, 3);
+    stepSim(state, colliders, NO_INPUT, FIXED_DT);
+    expect(state.player.vy).toBeCloseTo(-MAX_FALL_SPEED, 5);
     expect(state.player.vy).toBeGreaterThanOrEqual(-MAX_FALL_SPEED - 1e-9);
   });
 });

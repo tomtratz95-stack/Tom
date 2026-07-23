@@ -1,12 +1,14 @@
 /**
  * Bootstrap & screen router. Wires the fixed-timestep loop to the renderer,
- * input and the current play session (World). Kept deliberately small — game
- * rules live in game/, drawing in ui/.
+ * input, audio and the current play session (World). Game rules live in game/,
+ * drawing in ui/, sound in engine/audio.
  */
 
 import { GameLoop } from './engine/loop';
 import { InputManager } from './engine/input';
+import { AudioEngine } from './engine/audio';
 import { World } from './game/world';
+import type { LevelData } from './game/level';
 import { BUILTIN_LEVELS } from './data/levels';
 import { Renderer, type RenderOptions } from './ui/renderer';
 import { drawHud } from './ui/hud';
@@ -19,41 +21,71 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
 const input = new InputManager();
 input.attach(canvas);
+const audio = new AudioEngine();
 
 const overlay = new Overlay();
 const renderOptions: RenderOptions = { showHitboxes: false, palette: DEFAULT_PALETTE };
 
 let screen: Screen = 'menu';
 let world: World | null = null;
-const currentLevel = BUILTIN_LEVELS[0].data;
+let practice = false;
 
-function startLevel(): void {
-  world = new World(currentLevel, input, {
+async function startLevel(level: LevelData): Promise<void> {
+  world = new World(level, input, {
     onWin: () => {
+      audio.stop();
       screen = 'won';
       showWin();
     },
+    onRespawn: (fromTime) => {
+      // Resync the music to the (re)spawn point.
+      if (audio.isPlaying || fromTime === 0) audio.play(fromTime);
+    },
   });
+  world.setPractice(practice);
   screen = 'playing';
   overlay.hide();
+
+  try {
+    await audio.ensureContext();
+    await audio.loadTrack(level.audio, level.bpm);
+    audio.play(0);
+  } catch {
+    /* audio is optional; gameplay continues silently */
+  }
 }
 
 function showMenu(): void {
   screen = 'menu';
+  audio.stop();
   overlay.show({
     title: 'RhythmForge',
-    subtitle: currentLevel.name,
-    buttons: [{ label: '▶  Play', onClick: startLevel }],
-    hint: 'Press Space / click / tap to jump. Reach the end without hitting a spike or wall. Press H to toggle hitboxes, Esc to return to the menu.',
+    subtitle: 'Choose a level',
+    buttons: [
+      ...BUILTIN_LEVELS.map((l) => ({
+        label: `▶  ${l.data.name}`,
+        onClick: () => void startLevel(l.data),
+      })),
+      {
+        label: `Practice Mode: ${practice ? 'ON' : 'OFF'}`,
+        secondary: true,
+        onClick: () => {
+          practice = !practice;
+          showMenu();
+        },
+      },
+    ],
+    hint: 'Jump: Space / click / tap. H = hitboxes, M = mute, Esc = menu. In Practice: Z places a checkpoint, X removes the last one.',
   });
 }
 
 function showWin(): void {
+  const lvl = world?.level;
   overlay.show({
     title: 'Level Complete!',
-    subtitle: `${currentLevel.name} — ${world?.attempts ?? 1} attempt(s)`,
+    subtitle: `${lvl?.name ?? ''} — ${world?.attempts ?? 1} attempt(s)`,
     buttons: [
-      { label: '↻  Play Again', onClick: startLevel },
+      { label: '↻  Play Again', onClick: () => lvl && void startLevel(lvl) },
       { label: 'Menu', onClick: showMenu, secondary: true },
     ],
   });
@@ -74,15 +106,15 @@ const loop = new GameLoop({
       renderer.camera.follow(pos.x);
       renderer.drawGrid();
       renderer.drawGround();
-      renderer.drawObjects(world.level, renderOptions);
+      renderer.drawObjects(world.level, renderOptions, world.state.time);
+      if (world.practice) renderer.drawCheckpoints(world.checkpointXs());
       renderer.drawPlayer(pos.x, pos.y, pos.rotation, world.state.player, renderOptions);
       drawHud(ctx, renderer.camera.width, renderOptions.palette, {
-        name: world.level.name,
+        name: `${world.level.name}${world.practice ? '  ·  Practice' : ''}`,
         attempts: world.attempts,
         progress: world.progress,
       });
     } else {
-      // Menu backdrop.
       renderer.camera.follow(6);
       renderer.drawGrid();
       renderer.drawGround();
@@ -94,10 +126,22 @@ const loop = new GameLoop({
 
 window.addEventListener('resize', () => renderer.resize());
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyH') {
-    renderOptions.showHitboxes = !renderOptions.showHitboxes;
-  } else if (e.code === 'Escape') {
-    if (screen === 'playing') showMenu();
+  switch (e.code) {
+    case 'KeyH':
+      renderOptions.showHitboxes = !renderOptions.showHitboxes;
+      break;
+    case 'KeyM':
+      audio.setMuted(!audio.muted);
+      break;
+    case 'Escape':
+      if (screen === 'playing') showMenu();
+      break;
+    case 'KeyZ':
+      if (screen === 'playing' && world?.practice) world.placeCheckpoint();
+      break;
+    case 'KeyX':
+      if (screen === 'playing' && world?.practice) world.popCheckpoint();
+      break;
   }
 });
 

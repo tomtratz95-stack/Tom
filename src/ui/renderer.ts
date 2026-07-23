@@ -4,6 +4,7 @@
  */
 
 import type { LevelData, LevelObject } from '../game/level';
+import { platformPos } from '../game/collision';
 import type { PlayerState } from '../game/state';
 import { Camera } from './camera';
 import { DEFAULT_PALETTE, type Palette } from './palette';
@@ -78,26 +79,33 @@ export class Renderer {
     ctx.stroke();
   }
 
-  drawObjects(level: LevelData, options: RenderOptions): void {
+  drawObjects(level: LevelData, options: RenderOptions, time = 0): void {
     const { camera } = this;
     const { min, max } = camera.visibleRange();
     for (const obj of level.objects) {
-      if (obj.x < min - 3 || obj.x > max + 3) continue;
-      this.drawObject(obj, options);
+      if (obj.x < min - 5 || obj.x > max + 5) continue;
+      this.drawObject(obj, options, time);
     }
   }
 
-  private drawObject(obj: LevelObject, options: RenderOptions): void {
+  private drawObject(obj: LevelObject, options: RenderOptions, time: number): void {
     const { ctx, camera, palette } = this;
     const cell = camera.cell;
     switch (obj.type) {
       case 'block':
       case 'platform': {
+        let ox = obj.x;
+        let oy = obj.y;
+        if (obj.type === 'platform') {
+          const pos = platformPos({ path: obj.path, period: obj.period, w: obj.w ?? 1, h: obj.h ?? 1 }, time);
+          ox = pos.x;
+          oy = pos.y;
+        }
         const w = (obj.w ?? 1) * cell;
         const h = (obj.h ?? 1) * cell;
-        const sx = camera.worldToScreenX(obj.x - (obj.w ?? 1) / 2);
-        const sy = camera.worldToScreenY(obj.y + (obj.h ?? 1));
-        ctx.fillStyle = palette.block;
+        const sx = camera.worldToScreenX(ox - (obj.w ?? 1) / 2);
+        const sy = camera.worldToScreenY(oy + (obj.h ?? 1));
+        ctx.fillStyle = obj.type === 'platform' ? palette.pad : palette.block;
         ctx.strokeStyle = palette.blockEdge;
         ctx.lineWidth = 2;
         this.roundRect(sx, sy, w, h, 3);
@@ -195,11 +203,30 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawCheckpoints(xs: number[]): void {
+    const { ctx, camera } = this;
+    const { min, max } = camera.visibleRange();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(120,255,160,0.7)';
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 2;
+    for (const x of xs) {
+      if (x < min || x > max) continue;
+      const sx = camera.worldToScreenX(x);
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, camera.height);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   drawPlayer(px: number, py: number, rotation: number, p: PlayerState, options: RenderOptions): void {
     const { ctx, camera, palette } = this;
     const sx = camera.worldToScreenX(px);
     const sy = camera.worldToScreenY(py);
     const size = camera.cell * 0.92; // sprite is slightly under a cell
+    const h = size / 2;
 
     ctx.save();
     ctx.translate(sx, sy);
@@ -207,13 +234,53 @@ export class Renderer {
     ctx.fillStyle = palette.player;
     ctx.strokeStyle = palette.playerEdge;
     ctx.lineWidth = 2.5;
-    this.roundRect(-size / 2, -size / 2, size, size, 5);
-    ctx.fill();
-    ctx.stroke();
-    // inner mark
-    ctx.fillStyle = palette.bgBottom;
-    this.roundRect(-size * 0.18, -size * 0.18, size * 0.36, size * 0.36, 3);
-    ctx.fill();
+
+    switch (p.mode) {
+      case 'ship':
+      case 'wave': {
+        // Arrow/triangle nose pointing right.
+        ctx.beginPath();
+        ctx.moveTo(h, 0);
+        ctx.lineTo(-h, -h * 0.8);
+        ctx.lineTo(-h * 0.4, 0);
+        ctx.lineTo(-h, h * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      case 'ball': {
+        ctx.beginPath();
+        ctx.arc(0, 0, h, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = palette.bgBottom;
+        ctx.beginPath();
+        ctx.moveTo(-h, 0);
+        ctx.lineTo(h, 0);
+        ctx.stroke();
+        break;
+      }
+      case 'ufo': {
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.15, h, h * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.15, h * 0.5, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      default: {
+        this.roundRect(-h, -h, size, size, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = palette.bgBottom;
+        this.roundRect(-size * 0.18, -size * 0.18, size * 0.36, size * 0.36, 3);
+        ctx.fill();
+      }
+    }
     ctx.restore();
 
     if (options.showHitboxes) {

@@ -1,14 +1,14 @@
 /**
  * A play session for a single level: owns the sim state, colliders, input and
  * per-tick stepping, and translates simulation events into game flow (death →
- * instant restart, reaching the end → win). Rendering reads interpolated
- * positions from here.
+ * instant restart, reaching the end → win). In Practice mode, death respawns
+ * at the last placed checkpoint instead of the start.
  */
 
 import type { InputManager } from '../engine/input';
 import { buildColliders, type LevelColliders } from './collision';
 import type { LevelData } from './level';
-import { createSimState, type SimState } from './state';
+import { cloneSimState, createSimState, type SimState } from './state';
 import { stepSim, type StepEvents } from './simulation';
 
 export interface WorldEvents {
@@ -16,6 +16,9 @@ export interface WorldEvents {
   onWin?: (state: SimState) => void;
   onJump?: () => void;
   onLand?: () => void;
+  onTrigger?: (ev: StepEvents) => void;
+  /** Called after a (re)spawn with the sim time to resync audio from. */
+  onRespawn?: (fromTime: number) => void;
 }
 
 export class World {
@@ -23,6 +26,8 @@ export class World {
   readonly colliders: LevelColliders;
   state: SimState;
   attempts = 1;
+  practice = false;
+  private checkpoints: SimState[] = [];
   private input: InputManager;
   private events: WorldEvents;
 
@@ -47,10 +52,40 @@ export class World {
     this.prevRot = this.state.player.rotation;
   }
 
-  reset(): void {
+  /** Restart from the beginning (clears checkpoints). */
+  restart(): void {
+    this.checkpoints = [];
     this.state = createSimState(this.level);
     this.syncPrev();
     this.snap = true;
+    this.events.onRespawn?.(0);
+  }
+
+  private respawn(): void {
+    const cp = this.practice && this.checkpoints.length > 0 ? this.checkpoints[this.checkpoints.length - 1] : null;
+    this.state = cp ? cloneSimState(cp) : createSimState(this.level);
+    this.syncPrev();
+    this.snap = true;
+    this.events.onRespawn?.(this.state.time);
+  }
+
+  /** Practice: drop a checkpoint at the current state. */
+  placeCheckpoint(): void {
+    if (this.state.player.alive) this.checkpoints.push(cloneSimState(this.state));
+  }
+
+  /** Practice: remove the most recent checkpoint. */
+  popCheckpoint(): void {
+    this.checkpoints.pop();
+  }
+
+  get checkpointCount(): number {
+    return this.checkpoints.length;
+  }
+
+  setPractice(on: boolean): void {
+    this.practice = on;
+    if (!on) this.checkpoints = [];
   }
 
   /** Advance one fixed tick. */
@@ -68,6 +103,7 @@ export class World {
   private handleEvents(ev: StepEvents): void {
     if (ev.jumped) this.events.onJump?.();
     if (ev.landed) this.events.onLand?.();
+    if (ev.pad || ev.orb || ev.portal) this.events.onTrigger?.(ev);
     if (ev.won) {
       this.events.onWin?.(this.state);
       return;
@@ -75,7 +111,7 @@ export class World {
     if (ev.died) {
       this.events.onDeath?.(this.state);
       this.attempts++;
-      this.reset();
+      this.respawn();
     }
   }
 
@@ -90,11 +126,10 @@ export class World {
       };
     }
     const p = this.state.player;
-    const t = alpha;
     return {
-      x: this.prevX + (p.x - this.prevX) * t,
-      y: this.prevY + (p.y - this.prevY) * t,
-      rotation: this.prevRot + (p.rotation - this.prevRot) * t,
+      x: this.prevX + (p.x - this.prevX) * alpha,
+      y: this.prevY + (p.y - this.prevY) * alpha,
+      rotation: this.prevRot + (p.rotation - this.prevRot) * alpha,
     };
   }
 
@@ -104,5 +139,9 @@ export class World {
 
   get finished(): boolean {
     return this.state.player.won;
+  }
+
+  checkpointXs(): number[] {
+    return this.checkpoints.map((c) => c.player.x);
   }
 }

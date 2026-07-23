@@ -6,13 +6,17 @@
 
 import { parseLevel, type LevelData } from '../../game/level';
 import test01 from './test-01.json';
+import neonFlight from './neon-flight.json';
 
 export interface LevelEntry {
   id: string;
   data: LevelData;
 }
 
-const RAW: { id: string; raw: unknown }[] = [{ id: 'test-01', raw: test01 }];
+const RAW: { id: string; raw: unknown }[] = [
+  { id: 'test-01', raw: test01 },
+  { id: 'neon-flight', raw: neonFlight },
+];
 
 export const BUILTIN_LEVELS: LevelEntry[] = RAW.map(({ id, raw }) => ({
   id,
