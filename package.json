@@ -1,0 +1,19 @@
+{
+  "name": "rhythmforge",
+  "version": "0.1.0",
+  "description": "A rhythm-based auto-runner in the spirit of Geometry Dash — deterministic physics, audio-synced levels, in-browser editor, replays & accessibility.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  }
+}

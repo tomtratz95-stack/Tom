@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "First Steps",
+  "author": "RhythmForge",
+  "bpm": 128,
+  "audio": "synth:chiptune-a",
+  "speed": 1,
+  "startMode": "cube",
+  "beatOffset": 0,
+  "finishX": 62,
+  "objects": [
+    { "type": "spike", "x": 11, "y": 0 },
+    { "type": "spike", "x": 16, "y": 0 },
+    { "type": "block", "x": 22, "y": 0, "w": 1, "h": 1 },
+    { "type": "spike", "x": 28, "y": 0 },
+    { "type": "spike", "x": 34, "y": 0 },
+    { "type": "spike", "x": 35, "y": 0 },
+    { "type": "block", "x": 40, "y": 0, "w": 1, "h": 1 },
+    { "type": "spike", "x": 46, "y": 0 },
+    { "type": "spike", "x": 51, "y": 0 },
+    { "type": "spike", "x": 52, "y": 0 },
+    { "type": "block", "x": 56, "y": 0, "w": 1, "h": 1 }
+  ]
+}
