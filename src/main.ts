@@ -1,21 +1,24 @@
 /**
  * Bootstrap & screen router. Wires the fixed-timestep loop to the renderer,
- * input, audio and the current play session (World). Game rules live in game/,
- * drawing in ui/, sound in engine/audio.
+ * input, audio and the current session — either a play session (World) or the
+ * level editor. Game rules live in game/, drawing in ui/, sound in
+ * engine/audio, editing in editor/.
  */
 
 import { GameLoop } from './engine/loop';
 import { InputManager } from './engine/input';
 import { AudioEngine } from './engine/audio';
 import { World } from './game/world';
-import type { LevelData } from './game/level';
+import { parseLevel, type LevelData } from './game/level';
 import { BUILTIN_LEVELS } from './data/levels';
+import { listCustomLevels } from './game/storage';
 import { Renderer, type RenderOptions } from './ui/renderer';
 import { drawHud } from './ui/hud';
 import { Overlay } from './ui/overlay';
 import { DEFAULT_PALETTE } from './ui/palette';
+import { EditorController } from './editor/editorController';
 
-type Screen = 'menu' | 'playing' | 'won';
+type Screen = 'menu' | 'playing' | 'won' | 'editor';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
@@ -29,6 +32,19 @@ const renderOptions: RenderOptions = { showHitboxes: false, palette: DEFAULT_PAL
 let screen: Screen = 'menu';
 let world: World | null = null;
 let practice = false;
+let testingFromEditor = false;
+
+const editorController = new EditorController(renderer, {
+  onTest: (level) => {
+    testingFromEditor = true;
+    editorController.close();
+    void startLevel(level);
+  },
+  onExit: () => {
+    editorController.close();
+    showMenu();
+  },
+});
 
 async function startLevel(level: LevelData): Promise<void> {
   world = new World(level, input, {
@@ -38,7 +54,6 @@ async function startLevel(level: LevelData): Promise<void> {
       showWin();
     },
     onRespawn: (fromTime) => {
-      // Resync the music to the (re)spawn point.
       if (audio.isPlaying || fromTime === 0) audio.play(fromTime);
     },
   });
@@ -51,19 +66,32 @@ async function startLevel(level: LevelData): Promise<void> {
     await audio.loadTrack(level.audio, level.bpm);
     audio.play(0);
   } catch {
-    /* audio is optional; gameplay continues silently */
+    /* audio optional */
   }
+}
+
+function openEditor(level?: LevelData): void {
+  screen = 'editor';
+  overlay.hide();
+  void editorController.open(level);
 }
 
 function showMenu(): void {
   screen = 'menu';
+  testingFromEditor = false;
   audio.stop();
+  const custom = listCustomLevels();
   overlay.show({
     title: 'RhythmForge',
     subtitle: 'Choose a level',
     buttons: [
       ...BUILTIN_LEVELS.map((l) => ({
         label: `▶  ${l.data.name}`,
+        onClick: () => void startLevel(l.data),
+      })),
+      ...custom.map((l) => ({
+        label: `▶  ${l.name}  (custom)`,
+        secondary: true,
         onClick: () => void startLevel(l.data),
       })),
       {
@@ -74,8 +102,14 @@ function showMenu(): void {
           showMenu();
         },
       },
+      {
+        label: '✎  Level Editor',
+        secondary: true,
+        onClick: () =>
+          openEditor(parseLevel({ version: 1, name: 'My Level', bpm: 128, speed: 1, startMode: 'cube', objects: [] })),
+      },
     ],
-    hint: 'Jump: Space / click / tap. H = hitboxes, M = mute, Esc = menu. In Practice: Z places a checkpoint, X removes the last one.',
+    hint: 'Jump: Space / click / tap. H = hitboxes, M = mute, Esc = menu. In Practice: Z checkpoint, X remove.',
   });
 }
 
@@ -86,7 +120,9 @@ function showWin(): void {
     subtitle: `${lvl?.name ?? ''} — ${world?.attempts ?? 1} attempt(s)`,
     buttons: [
       { label: '↻  Play Again', onClick: () => lvl && void startLevel(lvl) },
-      { label: 'Menu', onClick: showMenu, secondary: true },
+      testingFromEditor
+        ? { label: '✎  Back to Editor', onClick: () => openEditor(), secondary: true }
+        : { label: 'Menu', onClick: showMenu, secondary: true },
     ],
   });
 }
@@ -98,6 +134,10 @@ const loop = new GameLoop({
     if (screen === 'playing' && world) world.update(dt);
   },
   render(alpha) {
+    if (screen === 'editor') {
+      editorController.render(renderOptions);
+      return;
+    }
     const ctx = renderer.context;
     renderer.clearBackground();
 
@@ -122,10 +162,40 @@ const loop = new GameLoop({
   },
 });
 
-// --- events --------------------------------------------------------------
+// --- input routing -------------------------------------------------------
 
 window.addEventListener('resize', () => renderer.resize());
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (screen === 'editor') editorController.onPointerDown(e.offsetX, e.offsetY, { shiftKey: e.shiftKey });
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (screen === 'editor') editorController.onPointerMove(e.offsetX, e.offsetY);
+});
+window.addEventListener('pointerup', () => {
+  if (screen === 'editor') editorController.onPointerUp();
+});
+canvas.addEventListener('wheel', (e) => {
+  if (screen === 'editor') {
+    e.preventDefault();
+    editorController.onWheel(e.deltaY + e.deltaX);
+  }
+}, { passive: false });
+
 window.addEventListener('keydown', (e) => {
+  if (screen === 'editor') {
+    // Let text inputs in the toolbar behave normally.
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Escape') {
+      editorController.close();
+      showMenu();
+      return;
+    }
+    editorController.onKey(e.code, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey });
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+    return;
+  }
   switch (e.code) {
     case 'KeyH':
       renderOptions.showHitboxes = !renderOptions.showHitboxes;
@@ -134,7 +204,10 @@ window.addEventListener('keydown', (e) => {
       audio.setMuted(!audio.muted);
       break;
     case 'Escape':
-      if (screen === 'playing') showMenu();
+      if (screen === 'playing') {
+        if (testingFromEditor) openEditor();
+        else showMenu();
+      }
       break;
     case 'KeyZ':
       if (screen === 'playing' && world?.practice) world.placeCheckpoint();

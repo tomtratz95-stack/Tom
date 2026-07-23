@@ -4,11 +4,12 @@ A rhythm-based auto-runner in the spirit of *Geometry Dash* — built to be
 **fairer, more moddable and more accessible** than the original. TypeScript +
 Vite, HTML5 Canvas 2D, Web Audio API. No heavy engine.
 
-> **Status:** built milestone by milestone. **M1 + M2 complete** —
-> deterministic game loop, all five modes (cube/ship/ball/UFO/wave),
-> portals/pads/orbs, moving-platform data, Web-Audio music sync with a
-> procedural chiptune, and a Practice mode with checkpoints. M3–M5 (editor,
-> replays, accessibility) follow.
+> **Status:** built milestone by milestone. **M1–M3 complete** — deterministic
+> game loop, all five modes (cube/ship/ball/UFO/wave), portals/pads/orbs,
+> moving platforms, Web-Audio music sync with a procedural chiptune, a Practice
+> mode with checkpoints, and an in-browser **level editor** with a waveform
+> timeline and BPM auto-beatmapping. M4–M5 (replays/heatmap, accessibility &
+> sharing) follow.
 
 ## Quick start
 
@@ -71,6 +72,25 @@ tests/      physics, collision and parser unit tests + a beatability oracle
 
 The simulation (`src/game/simulation.ts`) is a **pure function** of
 `(state, colliders, input, dt)`. Rendering only ever reads from it.
+
+## Level editor
+
+Open it from the menu (**✎ Level Editor**). It edits the same JSON format the
+game plays.
+
+- **Place** tool: pick an object type (and its params — block size, portal
+  kind/mode, pad/orb colour) and click on the grid. Everything snaps to cells.
+- **Select** tool: click to select, **Shift+click** to multi-select, drag an
+  empty area for a **marquee**, drag a selection to move it. Arrow keys nudge.
+- **Undo/Redo** (Ctrl+Z / Ctrl+Shift+Z), **Copy/Paste** (Ctrl+C / Ctrl+V),
+  **Delete**, **Select All** (Ctrl+A).
+- **Waveform timeline** (bottom): the whole track with beat gridlines and a
+  viewport box. Click/drag to scrub through the song. Object positions show as
+  ticks so you can line them up with the music.
+- **Music**: set the BPM, **Detect** it from the loaded audio (onset
+  autocorrelation), and **Snap→Beat** to lock selected obstacles onto beats.
+- **Test** plays your level instantly; **Save** stores it in the browser
+  (it then appears in the menu); **Export** downloads the JSON.
 
 ## Level format (v1)
 

@@ -36,6 +36,34 @@
       button.secondary { background: #1e1e2e; border: 1px solid #3a3a52; }
       .hint { opacity: 0.7; font-size: 0.9rem; max-width: 34ch; line-height: 1.5; }
       .menu-col { display: flex; flex-direction: column; gap: 0.7rem; align-items: center; }
+
+      /* Editor toolbar */
+      .editor-toolbar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+        display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center;
+        padding: 0.5rem 0.7rem; background: rgba(10, 12, 24, 0.92);
+        border-bottom: 1px solid #2a2a44; font-size: 0.8rem;
+      }
+      .editor-toolbar.hidden { display: none; }
+      .tb-group { display: flex; align-items: center; gap: 0.3rem;
+                  padding-right: 0.6rem; border-right: 1px solid #23233a; }
+      .tb-label { opacity: 0.5; font-size: 0.68rem; text-transform: uppercase;
+                  letter-spacing: 0.06em; margin-right: 0.15rem; }
+      .tb-mini { opacity: 0.6; font-size: 0.7rem; }
+      .tb-btn {
+        font: inherit; min-width: 0; padding: 0.28rem 0.55rem; border-radius: 7px;
+        background: #1b1b2c; border: 1px solid #33334e; color: #d8d8ea; cursor: pointer;
+      }
+      .tb-btn:hover { filter: brightness(1.2); }
+      .tb-btn.active { background: linear-gradient(135deg, #6b5bff, #b46bff); border-color: transparent; color: #fff; }
+      .tb-input { font: inherit; width: 3.4rem; padding: 0.22rem 0.35rem; border-radius: 6px;
+                  background: #12121f; border: 1px solid #33334e; color: #e8e8f0; }
+      .tb-input.wide { width: 9rem; }
+      .editor-flash {
+        position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%);
+        background: rgba(30, 30, 50, 0.95); border: 1px solid #4a4a6a; color: #fff;
+        padding: 0.5rem 1rem; border-radius: 10px; z-index: 30; font-size: 0.9rem;
+      }
     </style>
   </head>
   <body>
